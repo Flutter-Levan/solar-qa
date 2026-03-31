@@ -1,0 +1,17 @@
+.Avada-Scrollable__Wrapper {
+  overflow: hidden;
+  border-radius: 12px;
+  min-height: 320px;
+}
+
+.Avada-Scrollable__Item {
+  cursor: pointer;
+}
+
+.Avada-Scrollable__Item.--Active {
+  background: var(--p-color-bg-surface-active);
+}
+
+.Avada-Scrollable__Item:hover {
+  background: var(--p-color-bg-surface-hover);
+}

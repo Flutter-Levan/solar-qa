@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — My Subscriptions</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f5f5f5; color: #1a1a1a; font-size: 14px; line-height: 1.5; }
+
+    /* ── Header ── */
+    .header { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; height: 64px; gap: 32px; }
+    .header-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; text-decoration: none; color: #1a1a1a; }
+    .header-nav { display: flex; gap: 24px; flex: 1; }
+    .header-nav a { color: #1a1a1a; text-decoration: none; font-size: 14px; font-weight: 500; }
+    .header-nav a.active { color: #0066cc; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .header-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e5e5e5; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6b7280; cursor: pointer; }
+    .header-cta { background: #0066cc; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    /* ── Page ── */
+    .page { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+    .page-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .page-title { font-size: 24px; font-weight: 700; }
+    .page-title-actions { display: flex; align-items: center; gap: 12px; }
+
+    /* ── Layout toggle ── */
+    .layout-toggle { display: flex; background: #f0f0f0; border-radius: 8px; overflow: hidden; }
+    .layout-toggle button { padding: 6px 10px; background: transparent; border: none; cursor: pointer; font-size: 16px; color: #6b7280; }
+    .layout-toggle button.active { background: #fff; color: #0066cc; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* ── Button ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s; text-decoration: none; }
+    .btn-primary { background: #0066cc; border: 1px solid #0066cc; color: #fff; }
+    .btn-secondary { background: #fff; border: 1px solid #ccc; color: #1a1a1a; }
+    .btn-secondary:hover { border-color: #0066cc; color: #0066cc; }
+    .btn-outline { background: #fff; border: 1px solid #ccc; color: #1a1a1a; width: 100%; justify-content: center; }
+    .btn-outline:hover { border-color: #0066cc; color: #0066cc; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; display: inline-flex; justify-content: center; align-items: center; border-radius: 8px; background: #fff; border: 1px solid #e5e5e5; cursor: pointer; font-size: 16px; }
+    .btn-icon:hover { border-color: #0066cc; }
+
+    /* ── Tabs ── */
+    .tabs-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 8px; display: flex; gap: 4px; margin-bottom: 24px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; border: none; background: transparent; cursor: pointer; font-size: 14px; color: #6b7280; font-family: inherit; text-decoration: none; }
+    .tab.active { background: #e8f0fe; color: #0066cc; font-weight: 600; }
+    .tab-badge { background: #e5e5e5; color: #1a1a1a; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+
+    /* ── Subscription cards grid ── */
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+
+    .sub-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+
+    .sub-card__next-order { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #f5f5f5; font-size: 13px; color: #6b7280; }
+    .sub-card__next-order strong { color: #1a1a1a; font-weight: 600; }
+
+    .sub-card__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+    .sub-card__body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+    .sub-card__name { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+    .sub-card__variant { font-size: 13px; color: #6b7280; }
+
+    .sub-card__price-row { display: flex; align-items: baseline; gap: 6px; font-size: 14px; flex-wrap: wrap; }
+    .price-strike { text-decoration: line-through; color: #9ca3af; }
+    .sub-card__price-current { font-weight: 700; color: #1a1a1a; }
+    .sub-card__price-frequency { color: #6b7280; font-size: 13px; }
+
+    /* ── Badge ── */
+    .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .badge-active { background: #333; color: #fff; }
+
+    .sub-card__footer { padding: 0 16px 16px; margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ── Recommended ── */
+    .recommended { margin-top: 32px; }
+    .recommended-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .recommended-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; position: relative; }
+    .recommended-item { display: flex; gap: 12px; }
+    .recommended-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+    .recommended-name { font-weight: 600; font-size: 14px; }
+    .recommended-options { font-size: 13px; color: #6b7280; }
+    .recommended-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; margin-bottom: 4px; }
+    .recommended-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; color: #6b7280; }
+    .recommended-nav.prev { left: -16px; }
+    .recommended-nav.next { right: -16px; }
+
+    /* ── See more ── */
+    .see-more { text-align: center; padding: 16px; }
+    .see-more a { color: #0066cc; font-size: 14px; text-decoration: none; }
+
+    /* ── Footer ── */
+    .footer { max-width: 1000px; margin: 0 auto; padding: 24px; border-top: 1px solid #e5e5e5; display: flex; gap: 24px; }
+    .footer a { font-size: 13px; color: #0066cc; text-decoration: none; }
+
+    /* ── Mockup bar ── */
+    .mockup-bar { background: #fef3c7; color: #92400e; text-align: center; padding: 6px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="mockup-bar">MOCKUP — Customer Portal: My Subscriptions (Grid View) | Shopify Customer Account UI Extensions</div>
+
+  <!-- ═══ Header ═══ -->
+  <header class="header">
+    <div class="header-inner">
+      <a class="header-logo" href="#">🌿 PLANT</a>
+      <nav class="header-nav">
+        <a href="#">Orders</a>
+        <a href="#" class="active">Subscriptions</a>
+      </nav>
+      <div class="header-actions">
+        <div class="header-avatar">👤 ▾</div>
+        <button class="header-cta">Go to store</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ Page ═══ -->
+  <div class="page">
+
+    <!-- Title row -->
+    <div class="page-title-row">
+      <h1 class="page-title">Subscriptions</h1>
+      <div class="page-title-actions">
+        <div class="layout-toggle">
+          <button class="active" title="Grid view">⊞</button>
+          <button title="List view">☰</button>
+        </div>
+        <button class="btn-icon" title="Filter">🔽</button>
+        <button class="btn btn-secondary">+ Add new subscription</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-card">
+      <a class="tab" href="upcoming-orders.html">📅 Upcoming orders</a>
+      <a class="tab active" href="my-subscriptions.html">📦 My subscriptions <span class="tab-badge">9</span></a>
+    </div>
+
+    <!-- ═══ Subscription cards ═══ -->
+    <div class="sub-grid">
+
+      <!-- Card 1 -->
+      <div class="sub-card">
+        <div class="sub-card__next-order">
+          📅 <span>Next order</span> <strong>May 25, 2024</strong>
+        </div>
+        <img class="sub-card__image" src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=400&h=300&fit=crop" alt="Dog Food" />
+        <div class="sub-card__body">
+          <div class="sub-card__name">Joy's Adult Dry Dog Food</div>
+          <div class="sub-card__variant">30 pound</div>
+          <div class="sub-card__price-row">
+            <span class="price-strike">$999.00</span>
+            <span class="sub-card__price-current">$824.00</span>
+            <span class="sub-card__price-frequency">/ Every 2 weeks</span>
+          </div>
+        </div>
+        <div class="sub-card__footer">
+          <span class="badge badge-active">Active</span>
+          <a href="subscription-detail.html" class="btn btn-outline">View details</a>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="sub-card">
+        <div class="sub-card__next-order">
+          📅 <span>Next order</span> <strong>May 25, 2024</strong>
+        </div>
+        <img class="sub-card__image" src="https://images.unsplash.com/photo-1615497001839-b0a0eac3274c?w=400&h=300&fit=crop" alt="Cat Food" />
+        <div class="sub-card__body">
+          <div class="sub-card__name">Joy's Adult Dry Dog Food</div>
+          <div class="sub-card__variant">30 pound</div>
+          <div class="sub-card__price-row">
+            <span class="price-strike">$999.00</span>
+            <span class="sub-card__price-current">$824.00</span>
+            <span class="sub-card__price-frequency">/ Every 2 weeks</span>
+          </div>
+        </div>
+        <div class="sub-card__footer">
+          <span class="badge badge-active">Active</span>
+          <a href="subscription-detail.html" class="btn btn-outline">View details</a>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="sub-card">
+        <div class="sub-card__next-order">
+          📅 <span>Next order</span> <strong>May 25, 2024</strong>
+        </div>
+        <img class="sub-card__image" src="https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=400&h=300&fit=crop" alt="Dog Food Premium" />
+        <div class="sub-card__body">
+          <div class="sub-card__name">Joy's Adult Dry Dog Food</div>
+          <div class="sub-card__variant">30 pound</div>
+          <div class="sub-card__price-row">
+            <span class="price-strike">$999.00</span>
+            <span class="sub-card__price-current">$824.00</span>
+            <span class="sub-card__price-frequency">/ Every 2 weeks</span>
+          </div>
+        </div>
+        <div class="sub-card__footer">
+          <span class="badge badge-active">Active</span>
+          <a href="subscription-detail.html" class="btn btn-outline">View details</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══ Recommended for you ═══ -->
+    <div class="recommended">
+      <div class="recommended-title">Recommended for you</div>
+      <div class="recommended-grid">
+        <button class="recommended-nav prev">‹</button>
+        <div class="recommended-item">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=200&h=200&fit=crop" alt="Dog Food" />
+          <div>
+            <div class="recommended-badge">✓ Save 30%</div>
+            <div class="recommended-name">Joy's Adult Dry Dog Food</div>
+            <div class="recommended-options">3 options</div>
+            <div><span class="price-strike">$999.00</span> <strong>$824.00</strong></div>
+          </div>
+        </div>
+        <div class="recommended-item">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=200&h=200&fit=crop" alt="Dog Food" />
+          <div>
+            <div class="recommended-badge">✓ Save 30%</div>
+            <div class="recommended-name">Joy's Adult Dry Dog Food</div>
+            <div class="recommended-options">3 options</div>
+            <div><span class="price-strike">$999.00</span> <strong>$824.00</strong></div>
+          </div>
+        </div>
+        <div class="recommended-item">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=200&h=200&fit=crop" alt="Dog Food" />
+          <div>
+            <div class="recommended-badge">✓ Save 30%</div>
+            <div class="recommended-name">Joy's Adult Dry Dog Food</div>
+            <div class="recommended-options">3 options</div>
+            <div><span class="price-strike">$999.00</span> <strong>$824.00</strong></div>
+          </div>
+        </div>
+        <button class="recommended-nav next">›</button>
+      </div>
+      <div class="see-more"><a href="#">See more</a></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="footer">
+    <a href="#">Refund Policy</a>
+    <a href="#">Shipping Policy</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+  </footer>
+
+  <script src="shopify-components.js"></script>
+</body>
+</html>

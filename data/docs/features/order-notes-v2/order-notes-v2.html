@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Notes v2.0 — Joy Subscriptions Mockup</title>
+  <link rel="stylesheet" href="https://unpkg.com/@shopify/polaris@12.27.0/build/esm/styles.css">
+  <style>
+    body {
+      background: #f1f1f1;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .mockup-note {
+      background: #FFF3CD;
+      border: 1px solid #FFE69C;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #664D03;
+    }
+    .mockup-section {
+      margin-bottom: 40px;
+    }
+    .mockup-label {
+      background: #1a1a1a;
+      color: #fff;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: #1a1a1a;
+    }
+    .note-content {
+      font-size: 14px;
+      color: #616161;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .note-empty {
+      font-size: 14px;
+      color: #8c8c8c;
+      font-style: italic;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #E4F3DF;
+      color: #1A6B0A;
+    }
+    .badge-queued {
+      background: #FFF3CD;
+      color: #664D03;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #616161;
+      padding: 4px;
+      border-radius: 4px;
+    }
+    .icon-btn:hover {
+      background: #f1f1f1;
+    }
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 500px;
+      max-width: 90vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 650;
+      margin: 0;
+    }
+    .modal-body {
+      padding: 20px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 16px 20px;
+      border-top: 1px solid #e8e8e8;
+    }
+    textarea.note-input {
+      width: 100%;
+      min-height: 120px;
+      border: 1px solid #c9cccf;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    textarea.note-input:focus {
+      outline: none;
+      border-color: #005bd3;
+      box-shadow: 0 0 0 1px #005bd3;
+    }
+    .char-counter {
+      text-align: right;
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-top: 4px;
+    }
+    .helper-text {
+      font-size: 13px;
+      color: #616161;
+      margin-top: 8px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 12px;
+      background: #f7f7f7;
+      border-radius: 8px;
+      border: 1px solid #e8e8e8;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #005bd3;
+      cursor: pointer;
+    }
+    .checkbox-row label {
+      font-size: 14px;
+      color: #1a1a1a;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .checkbox-row .checkbox-desc {
+      font-size: 12px;
+      color: #616161;
+      margin-top: 2px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid #c9cccf;
+      background: #fff;
+      color: #1a1a1a;
+    }
+    .btn:hover {
+      background: #f7f7f7;
+    }
+    .btn-primary {
+      background: #005bd3;
+      color: #fff;
+      border-color: #005bd3;
+    }
+    .btn-primary:hover {
+      background: #004bb0;
+    }
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #616161;
+      padding: 0;
+      line-height: 1;
+    }
+    /* Customer Portal Style */
+    .cp-card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .cp-note-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .cp-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f1f1f1;
+      border: 1px solid #d9d9d9;
+      cursor: pointer;
+      font-size: 18px;
+      color: #616161;
+    }
+    .cp-add-btn:hover {
+      background: #e8e8e8;
+    }
+    .page-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+    .section-divider {
+      border: none;
+      border-top: 2px solid #005bd3;
+      margin: 40px 0;
+    }
+    /* Flow diagram */
+    .flow-box {
+      background: #f7f7f7;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'SF Mono', 'Monaco', 'Menlo', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #1a1a1a;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="mockup-note">
+      MOCKUP — Order Notes v2.0 (Signup Note + Apply to All) | Generated by Philip Jarvis Bot | 16/03/2026
+    </div>
+
+    <!-- ========== FLOW DIAGRAM ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">📐 FLOW DIAGRAM</div>
+      <div class="flow-box">Signup note → Default for all recurring orders
+ │
+ └── Edit note
+     ├── ☑ Apply to all upcoming orders → All future orders use new note
+     │
+     └── ☐ Apply to all upcoming orders → Only this order changes</div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ========== ADMIN: SUBSCRIPTION DETAIL ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">ADMIN — Subscription Detail (Sidebar)</div>
+      <div class="card" style="max-width: 320px;">
+        <div class="card-header">
+          <span class="card-title">Notes</span>
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 13px; color: #616161;">#JOY1000-1</span>
+            <span class="badge badge-queued">Queued</span>
+          </span>
+        </div>
+        <div class="note-content">Please deliver before 9am. Ring doorbell twice.</div>
+        <div style="margin-top: 12px;">
+          <button class="btn" style="font-size: 13px; padding: 6px 12px;">View order →</button>
+        </div>
+      </div>
+
+      <div class="card" style="max-width: 320px;">
+        <div class="card-header">
+          <span class="card-title">Notes</span>
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 13px; color: #616161;">#JOY1000-2</span>
+            <span class="badge badge-queued">Queued</span>
+          </span>
+        </div>
+        <div class="note-empty">No notes from customer</div>
+        <div style="margin-top: 12px;">
+          <button class="btn" style="font-size: 13px; padding: 6px 12px;">View order →</button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ========== ADMIN: ORDER DETAIL WITH NOTE ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">ADMIN — Upcoming Order Detail (with note)</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Notes</span>
+          <button class="icon-btn" onclick="openModal('admin-modal')" title="Edit note">
+            ✏️
+          </button>
+        </div>
+        <div class="note-content">Please deliver before 9am. Ring doorbell twice.
+Leave package at the front door if no one is home.</div>
+      </div>
+    </div>
+
+    <!-- ========== ADMIN: ORDER DETAIL WITHOUT NOTE ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">ADMIN — Upcoming Order Detail (no note)</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Notes</span>
+          <button class="icon-btn" onclick="openModal('admin-modal')" title="Add note">
+            ✏️
+          </button>
+        </div>
+        <div class="note-empty">No notes from customer</div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ========== CUSTOMER PORTAL: WITH NOTE ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">CUSTOMER PORTAL — Upcoming Order (with note)</div>
+      <div class="cp-card">
+        <div class="cp-note-section">
+          <div>
+            <div class="card-title" style="margin-bottom: 8px;">Notes</div>
+            <div class="note-content">Please deliver before 9am. Ring doorbell twice.</div>
+          </div>
+          <button class="icon-btn" onclick="openModal('cp-modal')" title="Edit note">✏️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CUSTOMER PORTAL: WITHOUT NOTE ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">CUSTOMER PORTAL — Upcoming Order (no note)</div>
+      <div class="cp-card">
+        <div class="cp-note-section">
+          <div>
+            <div class="card-title" style="margin-bottom: 8px;">Notes</div>
+            <div class="note-empty">Add notes to your order</div>
+          </div>
+          <button class="cp-add-btn" onclick="openModal('cp-modal')" title="Add note">+</button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ========== ADMIN MODAL ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">ADMIN — Modal Add/Edit Notes</div>
+      <div class="modal" style="position: relative;">
+        <div class="modal-header">
+          <h2>Add notes</h2>
+          <button class="btn-close">×</button>
+        </div>
+        <div class="modal-body">
+          <textarea class="note-input" placeholder="Add a note for this order...">Please deliver before 9am. Ring doorbell twice.</textarea>
+          <div class="char-counter">46/5000</div>
+          <div class="helper-text">This note is visible to customer on order details page in customer portal</div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="apply-all-demo" checked>
+            <label for="apply-all-demo">Apply to all upcoming orders</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn">Cancel</button>
+          <button class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- ========== CUSTOMER PORTAL MODAL ========== -->
+    <div class="mockup-section">
+      <div class="mockup-label">CUSTOMER PORTAL — Modal Notes</div>
+      <div class="modal" style="position: relative;">
+        <div class="modal-header">
+          <h2>Notes</h2>
+          <button class="btn-close">×</button>
+        </div>
+        <div class="modal-body">
+          <textarea class="note-input" placeholder="Add notes to your order">Please deliver before 9am.</textarea>
+          <div class="char-counter">31/5000</div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="apply-all-cp-demo">
+            <label for="apply-all-cp-demo">Apply to all upcoming orders</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn">Close</button>
+          <button class="btn btn-primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========== INTERACTIVE MODALS ========== -->
+  <div class="modal-overlay" id="admin-modal" onclick="closeModal('admin-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add notes</h2>
+        <button class="btn-close" onclick="closeModal('admin-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea class="note-input" placeholder="Add a note for this order..." oninput="updateCounter(this, 'admin-counter')"></textarea>
+        <div class="char-counter" id="admin-counter">0/5000</div>
+        <div class="helper-text">This note is visible to customer on order details page in customer portal</div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="apply-all-admin">
+          <label for="apply-all-admin">Apply to all upcoming orders</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('admin-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="closeModal('admin-modal')">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cp-modal" onclick="closeModal('cp-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Notes</h2>
+        <button class="btn-close" onclick="closeModal('cp-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea class="note-input" placeholder="Add notes to your order" oninput="updateCounter(this, 'cp-counter')"></textarea>
+        <div class="char-counter" id="cp-counter">0/5000</div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="apply-all-cp">
+          <label for="apply-all-cp">Apply to all upcoming orders</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('cp-modal')">Close</button>
+        <button class="btn btn-primary" onclick="closeModal('cp-modal')">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+    function updateCounter(textarea, counterId) {
+      const len = textarea.value.length;
+      if (len > 5000) textarea.value = textarea.value.substring(0, 5000);
+      document.getElementById(counterId).textContent = Math.min(len, 5000) + '/5000';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Subscription Detail</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f5f5f5; color: #1a1a1a; font-size: 14px; line-height: 1.5; }
+
+    /* ── Header ── */
+    .header { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; height: 64px; gap: 32px; }
+    .header-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; text-decoration: none; color: #1a1a1a; }
+    .header-nav { display: flex; gap: 24px; flex: 1; }
+    .header-nav a { color: #1a1a1a; text-decoration: none; font-size: 14px; font-weight: 500; }
+    .header-nav a.active { color: #0066cc; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .header-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e5e5e5; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6b7280; cursor: pointer; }
+    .header-cta { background: #0066cc; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    /* ── Page ── */
+    .page { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+
+    /* ── Back link ── */
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: #0066cc; text-decoration: none; font-size: 14px; margin-bottom: 16px; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* ── Title row ── */
+    .page-title-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .page-title h1 { font-size: 24px; font-weight: 700; }
+    .page-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
+
+    /* ── Badge ── */
+    .badge-active { display: inline-flex; align-items: center; padding: 3px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #333; color: #fff; }
+
+    /* ── Dropdown ── */
+    .dropdown-wrapper { position: relative; display: inline-block; }
+    .btn-dropdown { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; background: #fff; border: 1px solid #ccc; color: #0066cc; transition: all 0.15s; }
+    .btn-dropdown:hover { border-color: #0066cc; }
+    .dropdown-menu { position: absolute; top: calc(100% + 4px); right: 0; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); min-width: 220px; z-index: 100; overflow: hidden; display: none; }
+    .dropdown-wrapper.open .dropdown-menu { display: block; }
+    .dropdown-item { display: block; width: 100%; padding: 10px 16px; border: none; background: none; text-align: left; font-size: 14px; font-family: inherit; color: #1a1a1a; cursor: pointer; }
+    .dropdown-item:hover { background: #f5f5f5; }
+    .dropdown-item--critical { color: #dc2626; }
+    .dropdown-item--critical:hover { background: #fef2f2; }
+
+    /* ── Tabs ── */
+    .tabs-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 8px; display: flex; gap: 4px; margin-bottom: 16px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; border: none; background: transparent; cursor: pointer; font-size: 14px; color: #6b7280; font-family: inherit; text-decoration: none; }
+    .tab.active { background: #e8f0fe; color: #0066cc; font-weight: 600; }
+    .tab:hover:not(.active) { background: #f5f5f5; }
+
+    /* ── 2-column grid ── */
+    .detail-grid { display: grid; grid-template-columns: 58% 1fr; gap: 16px; }
+
+    /* ── Cards ── */
+    .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid #e5e5e5; }
+    .card-header h2 { font-size: 16px; font-weight: 700; }
+    .card-body { padding: 16px 20px; }
+
+    /* ── Product line ── */
+    .product-line { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+    .product-thumb { position: relative; flex-shrink: 0; }
+    .product-thumb img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e5e5; }
+    .product-thumb-qty { position: absolute; top: -6px; left: -6px; background: #0066cc; color: #fff; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .product-info { flex: 1; }
+    .product-name { font-weight: 600; }
+    .product-meta { font-size: 13px; color: #6b7280; }
+    .product-price-row { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+    .price-strike { text-decoration: line-through; color: #9ca3af; }
+    .product-total { text-align: right; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+
+    /* ── Total row ── */
+    .total-row { display: flex; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid #e5e5e5; font-size: 14px; }
+    .total-row strong { margin-left: 8px; }
+
+    /* ── Discount badge ── */
+    .discount-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; margin: 0 20px 16px; }
+
+    /* ── Next order card ── */
+    .next-order-date { font-size: 16px; font-weight: 600; }
+
+    /* ── Customer detail ── */
+    .detail-section { padding: 16px 20px; }
+    .detail-section:not(:last-child) { border-bottom: 1px solid #e5e5e5; }
+    .detail-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .detail-section-header h3 { font-size: 13px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+    .edit-btn { background: none; border: none; cursor: pointer; font-size: 14px; color: #6b7280; padding: 2px; }
+    .edit-btn:hover { color: #0066cc; }
+    .detail-text { font-size: 14px; color: #1a1a1a; line-height: 1.6; }
+    .detail-text .name { font-weight: 600; }
+
+    /* ── Payment icon ── */
+    .payment-icon { display: inline-block; padding: 2px 6px; border: 1px solid #e5e5e5; border-radius: 4px; font-weight: 700; font-size: 11px; text-transform: uppercase; background: #fff; margin-right: 6px; color: #1a3c8f; }
+
+    /* ── Banner ── */
+    .expire-banner { margin-top: 16px; }
+
+    /* ── Footer ── */
+    .footer { max-width: 1000px; margin: 0 auto; padding: 24px; border-top: 1px solid #e5e5e5; display: flex; gap: 24px; }
+    .footer a { font-size: 13px; color: #0066cc; text-decoration: none; }
+
+    /* ── Mockup bar ── */
+    .mockup-bar { background: #fef3c7; color: #92400e; text-align: center; padding: 6px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="mockup-bar">MOCKUP — Customer Portal: Subscription Detail (General Tab) | Shopify Customer Account UI Extensions</div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a class="header-logo" href="#">🌿 PLANT</a>
+      <nav class="header-nav">
+        <a href="#">Orders</a>
+        <a href="#" class="active">Subscriptions</a>
+      </nav>
+      <div class="header-actions">
+        <div class="header-avatar">👤 ▾</div>
+        <button class="header-cta">Go to store</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page -->
+  <div class="page">
+
+    <!-- Back link -->
+    <a class="back-link" href="my-subscriptions.html">← Back to subscriptions</a>
+
+    <!-- Title row -->
+    <div class="page-title-row">
+      <div>
+        <div class="page-title">
+          <h1>Subscription ID: JOY1001</h1>
+          <span class="badge-active">Active</span>
+        </div>
+        <div class="page-subtitle">Date created: Feb 16, 2024 at 9:48 PM</div>
+      </div>
+      <div class="dropdown-wrapper open">
+        <button class="btn-dropdown" onclick="this.parentElement.classList.toggle('open')">
+          Edit subscription ▾
+        </button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item">Change order frequency</button>
+          <button class="dropdown-item">Edit product</button>
+          <button class="dropdown-item">Swap product</button>
+          <button class="dropdown-item">Pause subscription</button>
+          <button class="dropdown-item dropdown-item--critical">Cancel subscription</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-card">
+      <a class="tab active" href="#general">General</a>
+      <a class="tab" href="#upcoming-orders">Upcoming orders</a>
+      <a class="tab" href="#history">History</a>
+    </div>
+
+    <!-- General tab content -->
+    <div id="general" class="detail-grid">
+
+      <!-- LEFT COLUMN -->
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+
+        <!-- Product card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Product</h2>
+          </div>
+          <div class="product-line">
+            <div class="product-thumb">
+              <span class="product-thumb-qty">2</span>
+              <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=120&h=120&fit=crop" alt="Dog Food" />
+            </div>
+            <div class="product-info">
+              <div class="product-name">Joy's Adult Dry Dog Food</div>
+              <div class="product-meta">30 pound</div>
+              <div class="product-meta">every 1 month</div>
+              <div class="product-price-row">
+                <span class="price-strike">$999.00</span>
+                <span>$824.00</span>
+              </div>
+            </div>
+            <div class="product-total">$1,648.00</div>
+          </div>
+          <s-tooltip content="Current discount: Save 30%&#10;New discount applied after 3 order(s): Save 20%">
+            <div class="discount-badge">✓ Save 30% applied</div>
+          </s-tooltip>
+        </div>
+
+        <!-- Next order card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Next order</h2>
+          </div>
+          <div class="card-body">
+            <div class="next-order-date">Thursday, May 23, 2024</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+
+        <!-- Customer detail card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Customer detail</h2>
+          </div>
+
+          <!-- Contact information -->
+          <div class="detail-section">
+            <div class="detail-section-header">
+              <h3>Contact information</h3>
+            </div>
+            <div class="detail-text">
+              <div class="name">Alain Stuart</div>
+              <div>a.stuart@leafygardens.com</div>
+            </div>
+          </div>
+
+          <!-- Shipping address -->
+          <div class="detail-section">
+            <div class="detail-section-header">
+              <h3>Shipping address</h3>
+              <button class="edit-btn" title="Edit shipping address">✏️</button>
+            </div>
+            <div class="detail-text">
+              <div class="name">Alain Stuart</div>
+              <div>151 O'Connor St</div>
+              <div>Ottawa ON K2P 2L8</div>
+              <div>Canada</div>
+            </div>
+          </div>
+
+          <!-- Payment -->
+          <div class="detail-section">
+            <div class="detail-section-header">
+              <h3>Payment</h3>
+              <button class="edit-btn" title="Edit payment method">✏️</button>
+            </div>
+            <div class="detail-text">
+              <span class="payment-icon">VISA</span> ending with 1234
+            </div>
+          </div>
+        </div>
+
+        <!-- Expire banner -->
+        <div class="expire-banner">
+          <s-banner heading="Subscription will expire">
+            After 3 successful order(s)
+          </s-banner>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <a href="#">Refund Policy</a>
+    <a href="#">Shipping Policy</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+  </footer>
+
+  <script src="shopify-components.js"></script>
+</body>
+</html>

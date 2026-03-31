@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width" name="viewport" />
+  <meta content="IE=edge" http-equiv="X-UA-Compatible" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <title>Email Mockup — Subscription Confirmation Request</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══ Mockup indicator ═══ */
+    .Mockup-Indicator {
+      background: #fef3c7;
+      color: #92400e;
+      text-align: center;
+      padding: 8px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    /* ═══ commonStyles.css (verbatim) ═══ */
+    :root {
+      --email-outer-background: #f5f5f5;
+      --email-inner-background: #ffffff;
+      --email-primary-color: #1c1c1c;
+      --email-secondary-color: #5b5b5b;
+      --email-button-background-color: #1c1c1c;
+      --email-button-text-color: #ffffff;
+      --email-summary-background: #f5f5f5;
+      --email-default-logo-size: 40px;
+      --email-default-logo-alignment: start;
+    }
+
+    * { box-sizing: border-box; }
+    h1, h2, h3, h4, p { margin-block-start: unset; margin-block-end: unset; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .Avada-Email { padding: 8px; background: var(--email-outer-background); }
+    .Avada-Email table { width: 100%; }
+    .Avada-Email .--Text-Secondary { color: var(--email-secondary-color); font-weight: 400; }
+    .Avada-Email .--Text-Primary { color: var(--email-primary-color); font-weight: 600; }
+    .Avada-Email .--Text-Primary-Bold { color: var(--email-primary-color); font-weight: 700; }
+
+    .Avada-Email__Content {
+      background: var(--email-inner-background);
+      padding: 12px;
+      margin: 0 auto 16px;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .Avada-Email__Content .Avada-Email__Button {
+      width: fit-content;
+      background: var(--email-button-background-color);
+      color: var(--email-button-text-color);
+    }
+
+    .Avada-Email__LogoContainer {
+      display: block;
+      text-align: var(--email-default-logo-alignment);
+      overflow-x: hidden;
+      margin-bottom: 32px;
+    }
+
+    .Avada-Email__LogoContainer.--withoutLogo {
+      padding: 12px;
+      background: radial-gradient(151.41% 80.08% at -16.22% -16.58%, rgba(0, 188, 225, 0.40) 0%, rgba(6, 3, 141, 0.50) 100%), radial-gradient(82.81% 83.54% at 131.22% 81.78%, rgba(252, 210, 153, 0.90) 29.5%, rgba(6, 3, 141, 0.90) 100%);
+      margin-bottom: 24px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .Avada-Email__LogoContainer img {
+      width: var(--email-default-logo-size);
+      height: var(--email-default-logo-size);
+      object-fit: contain;
+      vertical-align: middle;
+    }
+
+    .Avada-Email__LogoContainer span {
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'Bai Jamjuree', sans-serif;
+      vertical-align: middle;
+      margin-left: 12px;
+    }
+
+    .Avada-Email__Header {
+      margin-bottom: 32px;
+      color: var(--email-secondary-color);
+    }
+
+    .Avada-Email__Header strong {
+      color: var(--email-primary-color);
+    }
+
+    .Avada-Email__Title {
+      font-size: 20px;
+      margin: 8px 0;
+    }
+
+    .Avada-Email__Content--Text {
+      margin-top: 8px;
+    }
+
+    /* ═══ Confirmation action area ═══ */
+    .Avada-Email__ConfirmationBox {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .Avada-Email__ConfirmationBox--Title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--email-primary-color);
+      margin-bottom: 8px;
+    }
+
+    .Avada-Email__ConfirmationBox--Description {
+      color: var(--email-secondary-color);
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .Avada-Email__ButtonGroup {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    .Avada-Email__Button--Confirm {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 4px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: none;
+    }
+
+    .Avada-Email__Button--Decline {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #ffffff;
+      color: #dc2626;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 4px;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: 1px solid #fecaca;
+    }
+
+    .Avada-Email__ConfirmationNote {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 12px;
+      margin-bottom: 32px;
+    }
+
+    /* ═══ Ticket ═══ */
+    .Avada-Email__Ticket { background: var(--email-summary-background); margin-bottom: 32px; }
+    .Avada-Email__Ticket--Header, .Avada-Email__Ticket--Content { padding: 24px 24px 16px; }
+    @media (min-width: 768px) {
+      .Avada-Email__Ticket--Header, .Avada-Email__Ticket--Content { padding: 16px 24px 24px; }
+    }
+    .Avada-Email__Ticket--Header .Avada-Email__Ticket--Heading { font-size: 20px; margin-bottom: 24px; }
+    .Avada-Email__Ticket--Content .Avada-Divider { margin-bottom: 24px; }
+    .Avada-Email__Ticket--Content .Avada-Email__Ticket--Product__Wrapper .Avada-Email__Product { margin-bottom: 24px; }
+    .Avada-Email__Ticket--Header .Avada-Divider { margin-bottom: 24px; }
+    .Avada-Email__Ticket--Content .Avada-Email__Ticket--PriceItem { font-weight: 400; color: var(--email-secondary-color); }
+    .Avada-Email__Ticket--Content .Avada-Email__Ticket--PriceItem > span,
+    .Avada-Email__Ticket--Total > span { width: 50%; display: inline-block; }
+    .Avada-Email__Ticket--Content .Avada-Email__Ticket--PriceItem > span:nth-child(2),
+    .Avada-Email__Ticket--Total > span:nth-child(2) { text-align: right; }
+    .Avada-Email__Ticket--Content .Avada-Email__Ticket--Total { color: var(--email-primary-color); font-weight: 700; font-size: 16px; }
+    .Avada-Email__Ticket--PriceSummary { gap: 4px; margin-bottom: 24px; }
+
+    .Avada-Email__Divider { position: relative; padding: 16px 24px; }
+    .Avada-Email__Divider--Dashed { width: 100%; border: 1px dashed #cccccc; }
+    .Avada-Email__Ticket--Divider { position: absolute; width: 32px; height: 32px; background: var(--email-inner-background); top: 0; border-radius: 100%; }
+    .Avada-Email__Ticket--Left { transform: translate(-50%, 0); left: 0; }
+    .Avada-Email__Ticket--Right { transform: translate(50%, 0); right: 0; }
+
+    .Avada-Email__Product--Image { width: 60px; height: 80px; padding-right: 4px; }
+    .Avada-Email__Product--Image img { object-fit: cover; width: 100%; height: 100%; border-radius: 4px; }
+    .Avada-Email__Product--Description { color: var(--email-secondary-color); }
+    .Avada-Email__Product--Description .Avada-Email__Product--Quantity { width: 30px; text-align: right; }
+    .Avada-Email__Product--Price { color: var(--email-primary-color); vertical-align: top; text-align: right; }
+    .Avada-Email__Product--Frequency { color: var(--email-secondary-color); }
+
+    .Avada-Email__Customer--Title { font-size: 20px; margin-bottom: 16px; }
+    .Avada-Email__Customer--Information { gap: 24px; }
+    .Avada-Email__Order--DetailItem { width: calc((100% - 1px) / 2); }
+
+    .Avada-Divider { height: 1px; background: #e8e8e8; position: relative; }
+    .Avada-Divider__Wrapper { height: 100%; display: table-cell; padding-right: 16px; width: 0; }
+    .Avada-Divider__Wrapper .Avada-Divider.--Vertical { width: 1px; height: 38px; margin-bottom: 0; }
+
+    .Avada-Subscription__Button {
+      display: inline-block; border: 0; cursor: pointer; font: inherit;
+      text-decoration: none; color: #ffffff; transition: box-shadow 0.1s ease;
+      -webkit-appearance: none; appearance: none; position: relative;
+      letter-spacing: 0.1rem; border-radius: 2px; font-weight: 500; margin-bottom: 16px;
+    }
+    .Avada-Subscription__Button.--sizeMedium { padding: 8px 12px; }
+
+    .Avada-Email__Customer--Row td { padding-bottom: 24px; }
+    .Avada-Email__Customer--Payment { position: relative; }
+    .Avada-Email__Customer--PaymentIcon { display: inline-block; float: left; margin-right: 8px; width: 36px; height: 24px; object-fit: cover; }
+    .Avada-Email__Customer--PaymentIcon img { width: 100%; }
+    .Avada-Email__Customer--Payment span { float: left; margin-top: 2px; color: var(--email-secondary-color); }
+    .Avada-Email__Customer--Values, .Avada-Email__Customer--Value { color: var(--email-secondary-color); }
+    .Avada-Email__Customer--Information .Avada-Email__Customer--Item .Avada-Email__Customer--Label { font-size: 15px; }
+
+    .Avada-Email__Footer {
+      text-align: center; color: var(--email-secondary-color); font-size: 12px;
+      max-width: 600px; margin: 0 auto; padding-bottom: 16px;
+    }
+    .Avada-Email__Footer a { color: var(--email-secondary-color); }
+    .Avada-Unsubscribe__Link { text-decoration: underline; color: var(--email-secondary-color) !important; }
+  </style>
+</head>
+
+<body>
+  <!-- Mockup indicator -->
+  <div class="Mockup-Indicator">
+    MOCKUP — Subscription Confirmation Request (Manual Creation) | Philip Jarvis Bot | 23 Mar 2026
+  </div>
+
+  <!-- Email body -->
+  <div class="Avada-Email">
+    <div class="Avada-Email__Content">
+
+      <!-- Logo -->
+      <div class="Avada-Email__LogoContainer --withoutLogo">
+        <img alt="logo image" src="https://cdnapps.avada.io/joy-subscription/logo-subscription.png" />
+        <span>Joy Subscription</span>
+      </div>
+
+      <!-- Content header -->
+      <div class="Avada-Email__Header">
+        <p>Hi <strong>Carlos</strong>,</p>
+        <h2 class="Avada-Email__Title --Text-Primary-Bold">
+          A subscription has been created for you.
+        </h2>
+        <p class="Avada-Email__Content--Text">
+          <strong>Brew & Bean Coffee</strong> has set up a subscription on your behalf. Please review the details below and confirm whether you'd like to proceed.
+        </p>
+      </div>
+
+      <!-- ═══ CONFIRMATION ACTION BOX ═══ -->
+      <div class="Avada-Email__ConfirmationBox">
+        <div class="Avada-Email__ConfirmationBox--Title">
+          Your confirmation is required
+        </div>
+        <div class="Avada-Email__ConfirmationBox--Description">
+          This subscription will only be activated after you confirm. If you decline or take no action, no charges will be made.
+        </div>
+        <div class="Avada-Email__ButtonGroup">
+          <a href="#" class="Avada-Email__Button--Confirm">
+            Confirm subscription
+          </a>
+          <a href="#" class="Avada-Email__Button--Decline">
+            Decline
+          </a>
+        </div>
+      </div>
+
+      <p class="Avada-Email__ConfirmationNote">
+        By confirming, you agree to be charged <strong style="color: #1c1c1c;">$35.89</strong> every 1 month until you cancel. You can manage or cancel your subscription at any time from your account.
+      </p>
+
+      <!-- Order summary ticket -->
+      <div class="Avada-Email__Ticket">
+        <div class="Avada-Email__Ticket--Header">
+          <div class="Avada-Email__Ticket--Heading --Text-Primary-Bold">
+            Subscription Detail
+          </div>
+          <div class="Avada-Divider"></div>
+          <table class="Avada-Email__Order--Information">
+            <tr>
+              <td class="Avada-Email__Order--DetailItem">
+                <div class="Avada-Email__Order--Label --Text-Secondary">Subscription ID</div>
+                <div class="Avada-Email__Order--Value --Text-Primary">#JS-1042</div>
+              </td>
+              <td class="Avada-Divider__Wrapper">
+                <div class="Avada-Divider --Vertical"></div>
+              </td>
+              <td class="Avada-Email__Order--DetailItem">
+                <div class="Avada-Email__Order--Label --Text-Secondary">Status</div>
+                <div class="Avada-Email__Order--Value" style="color: #d97706; font-weight: 600;">Pending confirmation</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Dashed divider -->
+        <div class="Avada-Email__Divider">
+          <div class="Avada-Email__Ticket--Divider Avada-Email__Ticket--Left"></div>
+          <div class="Avada-Email__Divider--Dashed"></div>
+          <div class="Avada-Email__Ticket--Divider Avada-Email__Ticket--Right"></div>
+        </div>
+
+        <!-- Products + pricing -->
+        <div class="Avada-Email__Ticket--Content">
+          <!-- Product -->
+          <div class="Avada-Email__Ticket--Product__Wrapper">
+            <table class="Avada-Email__Product">
+              <td class="Avada-Email__Product--Image">
+                <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=120&h=160&fit=crop" alt="Colombian Single Origin Coffee" />
+              </td>
+              <td class="Avada-Email__Product--Content">
+                <table class="Avada-Email__TitleWrapper">
+                  <td class="Avada-Email__Product--Title --Text-Primary-Bold">Colombian Single Origin Coffee</td>
+                  <td class="Avada-Email__Product--Price">$28.00</td>
+                </table>
+                <table class="Avada-Email__Product--Description">
+                  <tr>
+                    <td class="Avada-Email__Product--Variant">Variant: Medium Roast - 12oz</td>
+                    <td class="Avada-Email__Product--Quantity">x1</td>
+                  </tr>
+                  <tr class="Avada-Email__Product--Frequency">
+                    <td>Every 1 month</td>
+                  </tr>
+                </table>
+              </td>
+            </table>
+          </div>
+
+          <div class="Avada-Divider"></div>
+
+          <!-- Price summary -->
+          <div class="Avada-Email__Ticket--PriceSummary">
+            <div class="Avada-Email__Ticket--PriceItem">
+              <span>Subtotal (1 item)</span><span>$28.00</span>
+            </div>
+            <div class="Avada-Email__Ticket--PriceItem">
+              <span>Shipping</span><span>$5.00</span>
+            </div>
+            <div class="Avada-Email__Ticket--PriceItem">
+              <span>Tax</span><span>$2.89</span>
+            </div>
+          </div>
+
+          <div class="Avada-Divider"></div>
+
+          <div class="Avada-Email__Ticket--Total">
+            <span>Total</span><span>$35.89</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer information -->
+      <div class="Avada-Email__Customer">
+        <div class="Avada-Email__Customer--Title --Text-Primary-Bold">Customer information</div>
+        <table class="Avada-Email__Customer--Information">
+          <tr class="Avada-Email__Customer--Row">
+            <td class="Avada-Email__Customer--Item">
+              <div class="Avada-Email__Customer--Label --Text-Primary-Bold">Shipping address</div>
+              <div class="Avada-Email__Customer--Values">
+                <div class="Avada-Email__Customer--Value">Carlos Garcia</div>
+                <div class="Avada-Email__Customer--Value">45 East</div>
+                <div class="Avada-Email__Customer--Value">Portland Oregon</div>
+                <div class="Avada-Email__Customer--Value">United States</div>
+              </div>
+            </td>
+            <td class="Avada-Email__Customer--Item">
+              <div class="Avada-Email__Customer--Label --Text-Primary-Bold">Billing address</div>
+              <div class="Avada-Email__Customer--Values">
+                <div class="Avada-Email__Customer--Value">Carlos Garcia</div>
+                <div class="Avada-Email__Customer--Value">45 East</div>
+                <div class="Avada-Email__Customer--Value">Portland Oregon</div>
+                <div class="Avada-Email__Customer--Value">United States</div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="Avada-Email__Customer--Item">
+              <div class="Avada-Email__Customer--Label --Text-Primary-Bold">Payment</div>
+              <div class="Avada-Email__Customer--Payment">
+                <div class="Avada-Email__Customer--PaymentIcon">
+                  <img src="https://cdn.airreviews.io/cdn/image/cdn/subscription/visa.png" alt="Visa" />
+                </div>
+                <span>ending with 4242</span>
+              </div>
+            </td>
+            <td class="Avada-Email__Customer--Item">
+              <div class="Avada-Email__Customer--Label --Text-Primary-Bold">Shipping method</div>
+              <div class="Avada-Email__Customer--Value">Standard Shipping</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="Avada-Email__Footer">
+      Don't want to receive these emails?
+      <a class="Avada-Unsubscribe__Link" href="#">Unsubscribe here</a>
+    </div>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Upcoming Orders</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #f5f5f5; color: #1a1a1a; font-size: 14px; line-height: 1.5; }
+
+    /* ── Header ── */
+    .header { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; height: 64px; gap: 32px; }
+    .header-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; text-decoration: none; color: #1a1a1a; }
+    .header-nav { display: flex; gap: 24px; flex: 1; }
+    .header-nav a { color: #1a1a1a; text-decoration: none; font-size: 14px; font-weight: 500; }
+    .header-nav a.active { color: #0066cc; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .header-avatar { width: 36px; height: 36px; border-radius: 50%; background: #e5e5e5; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6b7280; cursor: pointer; }
+    .header-cta { background: #0066cc; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    /* ── Page ── */
+    .page { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+    .page-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .page-title { font-size: 24px; font-weight: 700; }
+    .page-title-actions { display: flex; align-items: center; gap: 12px; }
+
+    /* ── Layout toggle ── */
+    .layout-toggle { display: flex; background: #f0f0f0; border-radius: 8px; overflow: hidden; }
+    .layout-toggle button { padding: 6px 10px; background: transparent; border: none; cursor: pointer; font-size: 16px; color: #6b7280; }
+    .layout-toggle button.active { background: #fff; color: #0066cc; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* ── Tabs ── */
+    .tabs-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 8px; display: flex; gap: 4px; margin-bottom: 8px; }
+    .tab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; border: none; background: transparent; cursor: pointer; font-size: 14px; color: #6b7280; font-family: inherit; }
+    .tab.active { background: #e8f0fe; color: #0066cc; font-weight: 600; }
+    .tab-badge { background: #e5e5e5; color: #1a1a1a; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+
+    /* ── Button ── */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; transition: all 0.15s; text-decoration: none; }
+    .btn-primary { background: #0066cc; border: 1px solid #0066cc; color: #fff; }
+    .btn-secondary { background: #fff; border: 1px solid #ccc; color: #1a1a1a; }
+    .btn-secondary:hover { border-color: #0066cc; color: #0066cc; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 8px; background: #fff; border: 1px solid #e5e5e5; cursor: pointer; font-size: 16px; }
+    .btn-icon:hover { border-color: #0066cc; }
+
+    /* ── Timeline ── */
+    .timeline-group { margin-bottom: 32px; }
+    .timeline-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-left: 4px; }
+    .timeline-label { font-size: 14px; color: #6b7280; }
+    .timeline-date { font-size: 24px; font-weight: 700; }
+
+    /* ── Order card (list view) ── */
+    .order-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+    .order-card__header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+    .order-card__header-left { display: flex; align-items: center; gap: 8px; }
+    .order-card__header-actions { display: flex; gap: 8px; }
+
+    /* ── Badge ── */
+    .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .badge-skipped { background: #f3f4f6; color: #374151; }
+    .badge-active { background: #333; color: #fff; }
+
+    /* ── Product line ── */
+    .product-line { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+    .product-thumb { position: relative; flex-shrink: 0; }
+    .product-thumb img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e5e5; }
+    .product-thumb-qty { position: absolute; top: -6px; left: -6px; background: #0066cc; color: #fff; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .product-info { flex: 1; }
+    .product-name { font-weight: 600; }
+    .product-meta { font-size: 13px; color: #6b7280; }
+    .product-price-row { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+    .price-strike { text-decoration: line-through; color: #9ca3af; }
+    .product-total { text-align: right; font-weight: 600; font-size: 15px; flex-shrink: 0; }
+
+    /* ── Expand button ── */
+    .expand-btn { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 16px; margin: 4px auto 12px; background: none; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 13px; color: #0066cc; cursor: pointer; font-family: inherit; }
+    .expand-btn:hover { background: #f8f8f8; }
+
+    /* ── Order card footer ── */
+    .order-card__footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid #e5e5e5; font-size: 13px; color: #6b7280; }
+    .order-card__footer strong { color: #1a1a1a; font-weight: 600; }
+
+    /* ── Tooltip buttons (Add product / Edit order) ── */
+    .action-tooltips { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 20px 0; }
+    .action-tooltip { position: relative; }
+    .action-tooltip .tooltip-bubble { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+    .action-tooltip .tooltip-bubble::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #1a1a1a; }
+    .action-tooltip:hover .tooltip-bubble { opacity: 1; }
+
+    /* ── See more ── */
+    .see-more { text-align: center; padding: 16px; }
+    .see-more a { color: #0066cc; font-size: 14px; text-decoration: none; }
+
+    /* ── Recommended ── */
+    .recommended { margin-top: 32px; }
+    .recommended-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .recommended-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; position: relative; }
+    .recommended-item { display: flex; gap: 12px; }
+    .recommended-item img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+    .recommended-name { font-weight: 600; font-size: 14px; }
+    .recommended-options { font-size: 13px; color: #6b7280; }
+    .recommended-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; margin-bottom: 4px; }
+    .recommended-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 1px solid #e5e5e5; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; color: #6b7280; }
+    .recommended-nav.prev { left: -16px; }
+    .recommended-nav.next { right: -16px; }
+
+    /* ── Footer ── */
+    .footer { max-width: 1000px; margin: 0 auto; padding: 24px; border-top: 1px solid #e5e5e5; display: flex; gap: 24px; }
+    .footer a { font-size: 13px; color: #0066cc; text-decoration: none; }
+
+    /* ── Mockup bar ── */
+    .mockup-bar { background: #fef3c7; color: #92400e; text-align: center; padding: 6px; font-size: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="mockup-bar">MOCKUP — Customer Portal: Upcoming Orders (List View) | Shopify Customer Account UI Extensions</div>
+
+  <!-- ═══ Header ═══ -->
+  <header class="header">
+    <div class="header-inner">
+      <a class="header-logo" href="#">🌿 PLANT</a>
+      <nav class="header-nav">
+        <a href="#">Orders</a>
+        <a href="#" class="active">Subscriptions</a>
+      </nav>
+      <div class="header-actions">
+        <div class="header-avatar">👤 ▾</div>
+        <button class="header-cta">Go to store</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ Page ═══ -->
+  <div class="page">
+
+    <!-- Title row -->
+    <div class="page-title-row">
+      <h1 class="page-title">Subscriptions</h1>
+      <div class="page-title-actions">
+        <div class="layout-toggle">
+          <button title="Grid view">⊞</button>
+          <button class="active" title="List view">☰</button>
+        </div>
+        <button class="btn btn-secondary">+ Add new subscription</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-card">
+      <a class="tab active" href="upcoming-orders.html">📅 Upcoming orders</a>
+      <a class="tab" href="my-subscriptions.html">📦 My subscriptions <span class="tab-badge">9</span></a>
+    </div>
+
+    <!-- ═══ Timeline: Today — May 21 ═══ -->
+    <div class="timeline-group">
+      <div class="timeline-header">
+        <span class="timeline-label">Today</span>
+        <span class="timeline-date">May 21</span>
+      </div>
+
+      <!-- Order 1: Skipped -->
+      <div class="order-card">
+        <div class="order-card__header">
+          <div class="order-card__header-left">
+            <span class="badge badge-skipped">Skipped</span>
+            <span>📍 102 Tran Phu, Hanoi</span>
+          </div>
+          <div class="order-card__header-actions">
+            <div class="action-tooltip">
+              <button class="btn-icon">+</button>
+              <span class="tooltip-bubble">Add product</span>
+            </div>
+            <div class="action-tooltip">
+              <button class="btn-icon">✏️</button>
+              <span class="tooltip-bubble">Edit order</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-line">
+          <div class="product-thumb">
+            <span class="product-thumb-qty">2</span>
+            <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=120&h=120&fit=crop" alt="Dog Food" />
+          </div>
+          <div class="product-info">
+            <div class="product-name">Joy's Adult Dry Dog Food</div>
+            <div class="product-meta">30 pound</div>
+            <div class="product-meta">every 1 month</div>
+            <div class="product-price-row">
+              <span class="price-strike">$999.00</span>
+              <span>$824.00</span>
+            </div>
+          </div>
+          <div class="product-total">$1,648.00</div>
+        </div>
+
+        <div class="order-card__footer">
+          <span>Charge ID: <strong>1001-1</strong></span>
+          <span>2 items: <strong>$1,600.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Order 2: with "1 more product" -->
+      <div class="order-card">
+        <div class="order-card__header">
+          <div class="order-card__header-left">
+            <span>📍 102 Tran Phu, Hanoi</span>
+          </div>
+          <div class="order-card__header-actions">
+            <div class="action-tooltip">
+              <button class="btn-icon">+</button>
+              <span class="tooltip-bubble">Add product</span>
+            </div>
+            <div class="action-tooltip">
+              <button class="btn-icon">✏️</button>
+              <span class="tooltip-bubble">Edit order</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-line">
+          <div class="product-thumb">
+            <span class="product-thumb-qty">2</span>
+            <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=120&h=120&fit=crop" alt="Dog Food" />
+          </div>
+          <div class="product-info">
+            <div class="product-name">Joy's Adult Dry Dog Food</div>
+            <div class="product-meta">30 pound</div>
+            <div class="product-meta">every 1 month</div>
+            <div class="product-price-row">
+              <span class="price-strike">$999.00</span>
+              <span>$824.00</span>
+            </div>
+          </div>
+          <div class="product-total">$1,648.00</div>
+        </div>
+
+        <button class="expand-btn">1 more product ▾</button>
+
+        <div class="order-card__footer">
+          <span>Charge ID: <strong>1001-1</strong></span>
+          <span>4 items: <strong>$3,296.00</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Timeline: Tomorrow — May 22 ═══ -->
+    <div class="timeline-group">
+      <div class="timeline-header">
+        <span class="timeline-label">Tomorrow</span>
+        <span class="timeline-date">May 22</span>
+      </div>
+
+      <!-- Order 3: expanded (2 products visible) -->
+      <div class="order-card">
+        <div class="order-card__header">
+          <div class="order-card__header-left">
+            <span>📍 102 Tran Phu, Hanoi</span>
+          </div>
+          <div class="order-card__header-actions">
+            <div class="action-tooltip">
+              <button class="btn-icon">+</button>
+              <span class="tooltip-bubble">Add product</span>
+            </div>
+            <div class="action-tooltip">
+              <button class="btn-icon">✏️</button>
+              <span class="tooltip-bubble">Edit order</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-line">
+          <div class="product-thumb">
+            <span class="product-thumb-qty">2</span>
+            <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=120&h=120&fit=crop" alt="Dog Food" />
+          </div>
+          <div class="product-info">
+            <div class="product-name">Joy's Adult Dry Dog Food</div>
+            <div class="product-meta">30 pound</div>
+            <div class="product-meta">every 1 month</div>
+            <div class="product-price-row">
+              <span class="price-strike">$999.00</span>
+              <span>$824.00</span>
+            </div>
+          </div>
+          <div class="product-total">$1,648.00</div>
+        </div>
+
+        <div class="product-line">
+          <div class="product-thumb">
+            <span class="product-thumb-qty">2</span>
+            <img src="https://images.unsplash.com/photo-1615497001839-b0a0eac3274c?w=120&h=120&fit=crop" alt="Cat Food" />
+          </div>
+          <div class="product-info">
+            <div class="product-name">Joy's Adult Dry Cat Food</div>
+            <div class="product-meta">30 pound</div>
+            <div class="product-meta">every 1 month</div>
+            <div class="product-price-row">
+              <span class="price-strike">$999.00</span>
+              <span>$824.00</span>
+            </div>
+          </div>
+          <div class="product-total">$1,648.00</div>
+        </div>
+
+        <button class="expand-btn">Hide ▴</button>
+
+        <div class="order-card__footer">
+          <span>Charge ID: <strong>1001-1</strong></span>
+          <span>4 items: <strong>$1,648.00</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- See more -->
+    <div class="see-more"><a href="#">See more</a></div>
+
+    <!-- ═══ Recommended for you ═══ -->
+    <div class="recommended">
+      <div class="recommended-title">Recommended for you</div>
+      <div class="recommended-grid">
+        <button class="recommended-nav prev">‹</button>
+        <div class="recommended-item">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=200&h=200&fit=crop" alt="Dog Food" />
+          <div>
+            <div class="recommended-badge">✓ Save 30%</div>
+            <div class="recommended-name">Joy's Adult Dry Dog Food</div>
+            <div class="recommended-options">3 options</div>
+            <div><span class="price-strike">$999.00</span> <strong>$824.00</strong></div>
+          </div>
+        </div>
+        <div class="recommended-item">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=200&h=200&fit=crop" alt="Dog Food" />
+          <div>
+            <div class="recommended-badge">✓ Save 30%</div>
+            <div class="recommended-name">Joy's Adult Dry Dog Food</div>
+            <div class="recommended-options">3 options</div>
+            <div><span class="price-strike">$999.00</span> <strong>$824.00</strong></div>
+          </div>
+        </div>
+        <div class="recommended-item">
+          <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=200&h=200&fit=crop" alt="Dog Food" />
+          <div>
+            <div class="recommended-badge">✓ Save 30%</div>
+            <div class="recommended-name">Joy's Adult Dry Dog Food</div>
+            <div class="recommended-options">3 options</div>
+            <div><span class="price-strike">$999.00</span> <strong>$824.00</strong></div>
+          </div>
+        </div>
+        <button class="recommended-nav next">›</button>
+      </div>
+      <div class="see-more"><a href="#">See more</a></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="footer">
+    <a href="#">Refund Policy</a>
+    <a href="#">Shipping Policy</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+  </footer>
+
+  <script src="shopify-components.js"></script>
+</body>
+</html>
